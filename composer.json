@@ -17,7 +17,7 @@
         }
     ],
     "require": {
-        "php": "^8.3",
+        "php": "~8.3.0",
         "psr/http-client": "^1.0.2",
         "psr/http-factory": "^1.0.2",
         "ext-json": "*",
