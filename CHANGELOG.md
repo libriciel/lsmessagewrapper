@@ -1,6 +1,22 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [3.0.0] - 2026-11-27
+
+Version majeure : voir la section « Mise à jour depuis la version 2.x » du README.
+
+### Evolutions socle technique
+- **PHP 8.4 minimum** (au lieu de 8.3), imposé par PHPUnit 13.
+- Mise à jour des dépendances de développement en dernière version majeure : PHPUnit 13, PHPStan 2.3, ECS 13.3.
+- Image Docker de développement en PHP 8.6, CI sur PHP 8.4, 8.5 et 8.6.
+- La plateforme Composer est fixée à PHP 8.4.1 pour que le `composer.lock` reste installable sur la version minimale.
+- Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`.
+
+### Remarques
+- Xdebug ne supporte pas encore PHP 8.6 : en 8.6, les tests tournent sans couverture de code. La couverture envoyée à
+Sonar est celle de PHP 8.4.
+- L'image PHP 8.6 n'embarque plus `mbstring` : le Dockerfile la compile.
+
 ## [2.0.0] - 2026-09-18
 
 Version majeure : voir la section « Mise à jour depuis la version 1.x » du README pour les changements incompatibles.
