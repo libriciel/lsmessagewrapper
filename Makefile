@@ -1,4 +1,4 @@
-DOCKER_COMPOSE = docker compose
+DOCKER_COMPOSE = docker compose -f compose.dev.yaml
 RUN = $(DOCKER_COMPOSE) run --rm php
 
 .PHONY: build shell composer-install composer-update test ecs ecs-fix phpstan
