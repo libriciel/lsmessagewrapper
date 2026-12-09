@@ -66,12 +66,34 @@ class LsMessageWrapper
     }
 
     /**
+     * Nom et solde de la structure de la clé d'API. Depuis LsMessage 1.4.0, aussi ses destinations autorisées
+     * (« authorizedCountries » : code, dialCode, label) et la longueur maximale d'un message
+     * (« messageLimit » : maxSms, maxCharacters, maxCharactersUnicode).
+     *
      * @return array<mixed>
      * @throws LsMessageException
      */
     public function info(): array
     {
         return $this->sendRequest('GET', 'api/v1/info');
+    }
+
+    /**
+     * Nombre maximum de SMS par message autorisé pour la structure de la clé d'API, à passer à
+     * « maxSegments » de Sms. Vaut 1 face à une version de LsMessage qui ne l'annonce pas (avant 1.4.0).
+     *
+     * @throws LsMessageException
+     */
+    public function maxSmsPerMessage(): int
+    {
+        $messageLimit = $this->info()['messageLimit'] ?? null;
+        $maxSms = is_array($messageLimit) ? $messageLimit['maxSms'] ?? null : null;
+
+        if (!is_int($maxSms)) {
+            return 1;
+        }
+
+        return max(1, min($maxSms, Sms::MAX_SMS_PER_MESSAGE));
     }
 
     /**

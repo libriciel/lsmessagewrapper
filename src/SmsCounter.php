@@ -83,6 +83,18 @@ final class SmsCounter
     }
 
     /**
+     * Longueur maximale, en Unicode, d'un message de ce nombre de SMS.
+     */
+    public static function unicodeCharactersForSegments(int $segments): int
+    {
+        if ($segments <= 1) {
+            return Sms::MAX_CHARACTERS_SINGLE_SMS_UNICODE;
+        }
+
+        return $segments * Sms::MAX_CHARACTERS_CONCATENATED_SMS_UNICODE;
+    }
+
+    /**
      * Message tel qu'il sera transmis : fins de ligne unifiées et caractères remplacés.
      */
     public static function normalize(string $text): string

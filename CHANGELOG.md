@@ -13,6 +13,11 @@ sans modification (seul le texte de l'erreur d'un message trop long change).
 soit 10), à aligner sur le nombre de SMS par message autorisé pour la structure dans LsMessage.
 - Nouvelles méthodes `statistics()`, `structureStatistics()`, `groupStatistics()`, `groupBalance()` et
 `groupStructuresBalance()` pour les nouveaux endpoints de statistiques et de soldes (clés de structure et de groupe).
+- `info()` documente les nouveaux champs de LsMessage 1.4.0 : destinations autorisées (`authorizedCountries`) et
+longueur maximale d'un message (`messageLimit`).
+- Nouvelle méthode `maxSmsPerMessage()` : plafond de SMS par message de la structure, lu dans `info()`, à passer à
+`maxSegments` (1 face à une version de LsMessage antérieure à 1.4.0).
+- Nouvelle méthode `SmsCounter::unicodeCharactersForSegments()` : capacité d'un message en Unicode.
 - Nouvelles méthodes `LsMessageWrapper::countSegments()` et `Sms::countSegments()` : nombre de SMS facturés.
 - Nouvelle classe `SmsCounter` (et `SmsAnalysis`) : décompte d'un message identique à celui de LsMessage.
 

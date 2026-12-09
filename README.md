@@ -79,6 +79,13 @@ $sms = new Sms(
 );
 ```
 
+Le plafond de la structure se lit dans LsMessage (1.4.0 et plus) avec `maxSmsPerMessage()` ; face à une version
+antérieure, la méthode renvoie 1 :
+
+```php
+$sms = new Sms('seance idelibre', '0601020304', $texte, 'libriciel', maxSegments: $lsMessage->maxSmsPerMessage());
+```
+
 Sans `maxSegments`, un message est limité à un SMS (160 caractères), comme dans les versions précédentes. LsMessage
 refuse en 400 un message qui dépasse le plafond de la structure.
 
@@ -100,6 +107,13 @@ seul message ou numéro est invalide.
 ```php
 $info = $lsMessage->info();
 ```
+
+Depuis LsMessage 1.4.0, la réponse donne, en plus du nom (`name`) et du solde (`balance`) de la structure :
+
+- `authorizedCountries` : les destinations autorisées (`code`, `dialCode`, `label`), par exemple
+`['code' => 'RE', 'dialCode' => 262, 'label' => 'La Réunion']` ;
+- `messageLimit` : la longueur maximale d'un message, en SMS (`maxSms`) et en caractères, dans l'alphabet GSM
+(`maxCharacters`) et en Unicode (`maxCharactersUnicode`).
 
 ### Statistiques et soldes (LsMessage 1.4.0 et plus)
 

@@ -7,6 +7,7 @@ namespace Libriciel\LsMessageWrapper\Test;
 use Libriciel\LsMessageWrapper\LsMessageException;
 use Libriciel\LsMessageWrapper\LsMessageWrapper;
 use Libriciel\LsMessageWrapper\Sms;
+use Libriciel\LsMessageWrapper\SmsCounter;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -655,5 +656,53 @@ final class LsMessageWrapperTest extends TestCase
         $this->assertSame(2, LsMessageWrapper::countSegments(str_repeat('a', 161)));
         $this->assertSame(2, LsMessageWrapper::countSegments(str_repeat('a', 306)));
         $this->assertSame(3, LsMessageWrapper::countSegments(str_repeat('a', 307)));
+    }
+
+    public function testInfoWithDestinationsAndMessageLimit(): void
+    {
+        $json = '{"balance":42,"name":"Libriciel",'
+            . '"authorizedCountries":[{"code":"FR","dialCode":33,"label":"France"},{"code":"RE","dialCode":262,"label":"La Réunion"}],'
+            . '"messageLimit":{"maxSms":3,"maxCharacters":459,"maxCharactersUnicode":201}}';
+        $captured = [];
+        $info = $this->capturingWrapper($captured, $json)->info();
+
+        $this->assertSame('https://test.libriciel.fr/api/v1/info', $captured['uri'] ?? null);
+        $countries = $info['authorizedCountries'] ?? null;
+        $this->assertIsArray($countries);
+        $this->assertSame(['code' => 'RE', 'dialCode' => 262, 'label' => 'La Réunion'], $countries[1] ?? null);
+    }
+
+    public function testMaxSmsPerMessage(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured, '{"balance":42,"name":"Libriciel","messageLimit":{"maxSms":3,"maxCharacters":459,"maxCharactersUnicode":201}}');
+
+        $this->assertSame(3, $msgWrapper->maxSmsPerMessage());
+    }
+
+    public function testMaxSmsPerMessageBeforeLsMessage140(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured, '{"balance":10,"name":"Libriciel"}');
+
+        $this->assertSame(1, $msgWrapper->maxSmsPerMessage());
+    }
+
+    public function testMaxSmsPerMessageIsBounded(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured, '{"messageLimit":{"maxSms":50}}');
+
+        $this->assertSame(Sms::MAX_SMS_PER_MESSAGE, $msgWrapper->maxSmsPerMessage());
+    }
+
+    public function testCharactersForSegmentsMatchLsMessage(): void
+    {
+        // Valeurs annoncées par GET /api/v1/info de LsMessage 1.4.0
+        $this->assertSame(1530, SmsCounter::charactersForSegments(10));
+        $this->assertSame(670, SmsCounter::unicodeCharactersForSegments(10));
+        $this->assertSame(459, SmsCounter::charactersForSegments(3));
+        $this->assertSame(201, SmsCounter::unicodeCharactersForSegments(3));
+        $this->assertSame(70, SmsCounter::unicodeCharactersForSegments(1));
     }
 }
