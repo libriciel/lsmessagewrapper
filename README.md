@@ -70,8 +70,33 @@ $result = $lsMessage->sendOne($sms);
 Le constructeur de `Sms` vérifie les données et lève une `LsMessageException` (code 400) si :
 
 - le nom est vide ou fait 255 caractères ou plus ;
-- le contenu est vide ou dépasse `Sms::MAX_CHARACTERS_MESSAGE` (160) caractères GSM ;
-- l'éxpediteur ne fait pas entre 3 et 11 caractères alphanumériques (sans espace ni caractère spécial).
+- le contenu est vide ou dépasse le nombre de SMS autorisé (`maxSegments`, 1 par défaut, soit 160 caractères GSM) ;
+- l'éxpediteur ne fait pas entre 3 et 11 caractères alphanumériques (sans espace ni caractère spécial) ;
+- le service, s'il est fourni, contient autre chose que des lettres, espaces, apostrophes ou traits d'union, ou dépasse
+255 caractères.
+
+#### Service et messages longs (LsMessage 1.4.0 et plus)
+
+```php
+$sms = new Sms(
+    'seance idelibre',
+    '0601020304',
+    'Vous avez reçu une notification',
+    'libriciel',
+    service: 'Convocations', // facultatif : créé sous le produit de la clé d'API au premier envoi
+    maxSegments: 3,          // nombre de SMS par message autorisé pour la structure dans LsMessage (1 à 10)
+);
+```
+
+Le plafond de la structure se lit dans LsMessage (1.4.0 et plus) avec `maxSmsPerMessage()` ; face à une version
+antérieure, la méthode renvoie 1 :
+
+```php
+$sms = new Sms('seance idelibre', '0601020304', $texte, 'libriciel', maxSegments: $lsMessage->maxSmsPerMessage());
+```
+
+Sans `maxSegments`, un message est limité à un SMS (160 caractères), comme dans les versions précédentes. LsMessage
+refuse en 400 un message qui dépasse le plafond de la structure.
 
 #### Envoi de SMS par lots
 
@@ -83,7 +108,8 @@ $smsArray = [
 $result = $lsMessage->sendMultiple($smsArray);
 ```
 
-Le nom et l'expéditeur du premier SMS sont utilisés pour tout le lot.
+Le nom, l'expéditeur et le service du premier SMS sont utilisés pour tout le lot. LsMessage refuse le lot entier si un
+seul message ou numéro est invalide.
 
 ### Informations du compte
 
@@ -91,13 +117,39 @@ Le nom et l'expéditeur du premier SMS sont utilisés pour tout le lot.
 $info = $lsMessage->info();
 ```
 
+Depuis LsMessage 1.4.0, la réponse donne, en plus du nom (`name`) et du solde (`balance`) de la structure :
+
+- `authorizedCountries` : les destinations autorisées (`code`, `dialCode`, `label`), par exemple
+`['code' => 'RE', 'dialCode' => 262, 'label' => 'La Réunion']` ;
+- `messageLimit` : la longueur maximale d'un message, en SMS (`maxSms`) et en caractères, dans l'alphabet GSM
+(`maxCharacters`) et en Unicode (`maxCharactersUnicode`).
+
+### Statistiques et soldes (LsMessage 1.4.0 et plus)
+
+Chaque méthode exige la permission correspondante sur la clé d'API ; sinon LsMessage répond 403.
+
+```php
+// Clé de structure
+$lsMessage->statistics('2026-01', '2026-06');                  // produit de la clé (statistics:read:product)
+$lsMessage->structureStatistics(origin: 'p:idelibre');         // toute la structure (statistics:read:structure)
+
+// Clé de groupe
+$lsMessage->groupStatistics('2026-01', null, [$structureId]);  // group:statistics:read
+$lsMessage->groupBalance();                                    // group:balance:read
+$lsMessage->groupStructuresBalance();                          // group:structures:balance:read
+```
+
+Les périodes sont au format `AAAA-MM`. L'origine vaut `manual`, `api` ou `p:<produit>`.
+
 ### Comptage de caractères
 
-Certains caractères sont remplacés avant l'envoi (voir `Sms::REMPLACEMENTS_CARACTERES`) et d'autres comptent double (`€`
-, retour à la ligne) :
+Le décompte est celui de LsMessage. Certains caractères sont remplacés avant l'envoi (voir
+`Sms::REMPLACEMENTS_CARACTERES`), ceux de la table d'extension GSM comptent double (`€`, retour à la ligne), et un
+caractère que les SMS ne savent pas transmettre (`…`, émoji…) fait passer le message en Unicode (70 caractères par SMS) :
 
 ```php
 LsMessageWrapper::countGsmCharacters('Salut €'); // 8
+LsMessageWrapper::countSegments(str_repeat('a', 161)); // 2
 ```
 
 ### Gestion des erreurs
@@ -106,6 +158,7 @@ Toutes les erreurs sont levées sous forme de `LsMessageException`. Son code vau
 
 - le statut HTTP renvoyé par l'API en cas d'erreur de celle-ci ;
 - 400 si les données fournies sont invalides ;
+- 401 si la clé d'API est inconnue ou expirée, 403 s'il lui manque la permission de la route ;
 - 500 si la réponse de l'API n'est pas un JSON valide.
 
 ```php

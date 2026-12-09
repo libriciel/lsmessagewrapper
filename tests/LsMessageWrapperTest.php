@@ -7,6 +7,7 @@ namespace Libriciel\LsMessageWrapper\Test;
 use Libriciel\LsMessageWrapper\LsMessageException;
 use Libriciel\LsMessageWrapper\LsMessageWrapper;
 use Libriciel\LsMessageWrapper\Sms;
+use Libriciel\LsMessageWrapper\SmsCounter;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -46,6 +47,52 @@ final class LsMessageWrapperTest extends TestCase
         $factory->method('createRequest')->willReturn($request);
 
         return $factory;
+    }
+
+    /**
+     * Fabrique qui relève l'URL et le corps de la dernière requête.
+     *
+     * @param array{method?: string, uri?: string, body?: string} $captured
+     */
+    private function mockCapturingRequestFactory(array &$captured): RequestFactoryInterface
+    {
+        $body = $this->createStub(StreamInterface::class);
+        $body->method('write')->willReturnCallback(static function (string $data) use (&$captured): int {
+            $captured['body'] = ($captured['body'] ?? '') . $data;
+
+            return strlen($data);
+        });
+
+        $request = $this->createStub(RequestInterface::class);
+        $request->method('withHeader')->willReturnSelf();
+        $request->method('getBody')->willReturn($body);
+
+        $factory = $this->createStub(RequestFactoryInterface::class);
+        $factory->method('createRequest')->willReturnCallback(
+            static function (string $method, mixed $uri) use (&$captured, $request): RequestInterface {
+                $captured['method'] = $method;
+                $captured['uri'] = is_string($uri) ? $uri : '';
+
+                return $request;
+            }
+        );
+
+        return $factory;
+    }
+
+    /**
+     * @param array{method?: string, uri?: string, body?: string} $captured
+     */
+    private function capturingWrapper(array &$captured, string $json = '{"success":true}'): LsMessageWrapper
+    {
+        $msgWrapper = new LsMessageWrapper(
+            $this->mockClient($this->mockResponse(200, '', $this->mockBody($json))),
+            $this->mockCapturingRequestFactory($captured),
+        );
+        $msgWrapper->setUrl('https://test.libriciel.fr');
+        $msgWrapper->setApiKey('aqaqzszcdcdcdc');
+
+        return $msgWrapper;
     }
 
     private function mockClient(
@@ -465,5 +512,197 @@ final class LsMessageWrapperTest extends TestCase
 
         // "ça va" devient "ca va" → 5 caractères
         $this->assertSame(5, $count);
+    }
+
+    public function testSendOneWithService(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured);
+
+        $msgWrapper->sendOne(new Sms('name', '0602030405', 'content', 'sender', 'Convocations'));
+
+        $this->assertSame('POST', $captured['method'] ?? null);
+        $this->assertSame('https://test.libriciel.fr/api/v1/send', $captured['uri'] ?? null);
+        $this->assertSame(
+            '{"name":"name","phone":"0602030405","content":"content","sender":"sender","service":"Convocations"}',
+            $captured['body'] ?? null,
+        );
+    }
+
+    public function testSendMultipleWithService(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured);
+
+        $msgWrapper->sendMultiple([
+            new Sms('name', '0602030405', 'un', 'sender', 'Convocations'),
+            new Sms('name', '0602030406', 'deux', 'sender', 'Convocations'),
+        ]);
+
+        $this->assertSame('https://test.libriciel.fr/api/v1/send-bulk', $captured['uri'] ?? null);
+        $this->assertSame(
+            '{"name":"name","sender":"sender","messages":[{"content":"un","phone":"0602030405"},{"content":"deux","phone":"0602030406"}],"service":"Convocations"}',
+            $captured['body'] ?? null,
+        );
+    }
+
+    public function testSendMultipleWithoutService(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured);
+
+        $msgWrapper->sendMultiple([new Sms('name', '0602030405', 'un', 'sender')]);
+
+        $this->assertStringNotContainsString('service', $captured['body'] ?? '');
+    }
+
+    public function testStatistics(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured, '{"total":3}');
+
+        $this->assertSame(['total' => 3], $msgWrapper->statistics('2026-01', '2026-06'));
+        $this->assertSame('GET', $captured['method'] ?? null);
+        $this->assertSame('https://test.libriciel.fr/api/v1/statistics?du=2026-01&au=2026-06', $captured['uri'] ?? null);
+        $this->assertArrayNotHasKey('body', $captured);
+    }
+
+    public function testStatisticsWithoutPeriod(): void
+    {
+        $captured = [];
+        $this->capturingWrapper($captured, '{}')->statistics();
+
+        $this->assertSame('https://test.libriciel.fr/api/v1/statistics', $captured['uri'] ?? null);
+    }
+
+    public function testStructureStatistics(): void
+    {
+        $captured = [];
+        $this->capturingWrapper($captured, '{}')->structureStatistics(from: '2026-01', origin: 'p:idelibre');
+
+        $this->assertSame(
+            'https://test.libriciel.fr/api/v1/statistics/structure?du=2026-01&origine=p%3Aidelibre',
+            $captured['uri'] ?? null,
+        );
+    }
+
+    public function testGroupStatistics(): void
+    {
+        $captured = [];
+        $this->capturingWrapper($captured, '{}')->groupStatistics(
+            structureIds: ['0195b4a1-0000-7000-8000-000000000001', '0195b4a1-0000-7000-8000-000000000002'],
+            origin: 'manual',
+        );
+
+        $this->assertSame(
+            'https://test.libriciel.fr/api/v1/group/statistics?structure=0195b4a1-0000-7000-8000-000000000001%2C0195b4a1-0000-7000-8000-000000000002&origine=manual',
+            $captured['uri'] ?? null,
+        );
+    }
+
+    public function testGroupBalance(): void
+    {
+        $captured = [];
+        $this->assertSame(['balance' => 12], $this->capturingWrapper($captured, '{"balance":12}')->groupBalance());
+        $this->assertSame('https://test.libriciel.fr/api/v1/group/balance', $captured['uri'] ?? null);
+    }
+
+    public function testGroupStructuresBalance(): void
+    {
+        $captured = [];
+        $this->capturingWrapper($captured, '[]')->groupStructuresBalance();
+        $this->assertSame('https://test.libriciel.fr/api/v1/group/structures/balance', $captured['uri'] ?? null);
+    }
+
+    public function testMissingScope(): void
+    {
+        $response = $this->mockResponse(403, '', $this->mockBody('{"message":"Missing scope: statistics:read:product"}'));
+        $msgWrapper = new LsMessageWrapper($this->mockClient($response), $this->mockRequestFactory());
+        $msgWrapper->setUrl('https://test.libriciel.fr');
+        $msgWrapper->setApiKey('aqaqzszcdcdcdc');
+
+        $this->expectException(LsMessageException::class);
+        $this->expectExceptionCode(403);
+        $this->expectExceptionMessage('statistics:read:product');
+
+        $msgWrapper->statistics();
+    }
+
+    public function testCountGsmCharactersWithNewReplacements(): void
+    {
+        // ’ ” et Œ sont remplacés par LsMessage 1.4.0 : le message reste en GSM
+        $this->assertSame(10, LsMessageWrapper::countGsmCharacters('L’Œuvre ”'));
+        $this->assertSame(1, LsMessageWrapper::countSegments(str_repeat('’', 160)));
+    }
+
+    public function testCountGsmCharactersExtendedTable(): void
+    {
+        // Les caractères de la table d'extension GSM non remplacés comptent double
+        $this->assertSame(2, LsMessageWrapper::countGsmCharacters('€'));
+    }
+
+    public function testCountUnicode(): void
+    {
+        // Une ellipse fait basculer le message en Unicode : 70 caractères par SMS, 67 concaténé
+        $this->assertSame(1, LsMessageWrapper::countSegments(str_repeat('a', 69) . '…'));
+        $this->assertSame(2, LsMessageWrapper::countSegments(str_repeat('a', 70) . '…'));
+        // Un émoji occupe deux places
+        $this->assertSame(2, LsMessageWrapper::countGsmCharacters('😀'));
+    }
+
+    public function testCountSegments(): void
+    {
+        $this->assertSame(1, LsMessageWrapper::countSegments(str_repeat('a', 160)));
+        $this->assertSame(2, LsMessageWrapper::countSegments(str_repeat('a', 161)));
+        $this->assertSame(2, LsMessageWrapper::countSegments(str_repeat('a', 306)));
+        $this->assertSame(3, LsMessageWrapper::countSegments(str_repeat('a', 307)));
+    }
+
+    public function testInfoWithDestinationsAndMessageLimit(): void
+    {
+        $json = '{"balance":42,"name":"Libriciel",'
+            . '"authorizedCountries":[{"code":"FR","dialCode":33,"label":"France"},{"code":"RE","dialCode":262,"label":"La Réunion"}],'
+            . '"messageLimit":{"maxSms":3,"maxCharacters":459,"maxCharactersUnicode":201}}';
+        $captured = [];
+        $info = $this->capturingWrapper($captured, $json)->info();
+
+        $this->assertSame('https://test.libriciel.fr/api/v1/info', $captured['uri'] ?? null);
+        $countries = $info['authorizedCountries'] ?? null;
+        $this->assertIsArray($countries);
+        $this->assertSame(['code' => 'RE', 'dialCode' => 262, 'label' => 'La Réunion'], $countries[1] ?? null);
+    }
+
+    public function testMaxSmsPerMessage(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured, '{"balance":42,"name":"Libriciel","messageLimit":{"maxSms":3,"maxCharacters":459,"maxCharactersUnicode":201}}');
+
+        $this->assertSame(3, $msgWrapper->maxSmsPerMessage());
+    }
+
+    public function testMaxSmsPerMessageBeforeLsMessage140(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured, '{"balance":10,"name":"Libriciel"}');
+
+        $this->assertSame(1, $msgWrapper->maxSmsPerMessage());
+    }
+
+    public function testMaxSmsPerMessageIsBounded(): void
+    {
+        $captured = [];
+        $msgWrapper = $this->capturingWrapper($captured, '{"messageLimit":{"maxSms":50}}');
+
+        $this->assertSame(Sms::MAX_SMS_PER_MESSAGE, $msgWrapper->maxSmsPerMessage());
+    }
+
+    public function testCharactersForSegmentsMatchLsMessage(): void
+    {
+        // Valeurs annoncées par GET /api/v1/info de LsMessage 1.4.0
+        $this->assertSame(1530, SmsCounter::charactersForSegments(10));
+        $this->assertSame(670, SmsCounter::unicodeCharactersForSegments(10));
+        $this->assertSame(459, SmsCounter::charactersForSegments(3));
+        $this->assertSame(201, SmsCounter::unicodeCharactersForSegments(3));
+        $this->assertSame(70, SmsCounter::unicodeCharactersForSegments(1));
     }
 }

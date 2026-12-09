@@ -3,6 +3,33 @@ All notable changes to this project will be documented in this file.
 
 Ce changelog documente les correctifs de sécurité identifiés lors de la publication. Libriciel ne garantit pas l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les dépendances transitives.
 
+## [3.1.0] - XXXX-XX-XX
+
+Prise en charge de l'API de LsMessage 1.4.0. Aucun changement incompatible : un code écrit pour la 3.0 fonctionne
+sans modification (seul le texte de l'erreur d'un message trop long change).
+
+### Évolutions
+- Champ facultatif `service` à l'envoi (`new Sms(..., service: 'Convocations')`), transmis à `/send` et à `/send-bulk`
+(celui du premier SMS pour un lot) et validé comme dans LsMessage.
+- Messages sur plusieurs SMS : paramètre `maxSegments` de `Sms` (1 par défaut, jusqu'à `Sms::MAX_SMS_PER_MESSAGE`,
+soit 10), à aligner sur le nombre de SMS par message autorisé pour la structure dans LsMessage.
+- Nouvelles méthodes `statistics()`, `structureStatistics()`, `groupStatistics()`, `groupBalance()` et
+`groupStructuresBalance()` pour les nouveaux endpoints de statistiques et de soldes (clés de structure et de groupe).
+- `info()` documente les nouveaux champs de LsMessage 1.4.0 : destinations autorisées (`authorizedCountries`) et
+longueur maximale d'un message (`messageLimit`).
+- Nouvelle méthode `maxSmsPerMessage()` : plafond de SMS par message de la structure, lu dans `info()`, à passer à
+`maxSegments` (1 face à une version de LsMessage antérieure à 1.4.0).
+- Nouvelle méthode `SmsCounter::unicodeCharactersForSegments()` : capacité d'un message en Unicode.
+- Nouvelles méthodes `LsMessageWrapper::countSegments()` et `Sms::countSegments()` : nombre de SMS facturés.
+- Nouvelle classe `SmsCounter` (et `SmsAnalysis`) : décompte d'un message identique à celui de LsMessage.
+
+### Modifications
+- Le décompte suit celui de LsMessage 1.4.0 : `’`, `”` et `Œ` sont remplacés par `'`, `'` et `OE` ; les caractères de
+la table d'extension GSM comptent double ; un caractère que les SMS ne savent pas transmettre (`…`, émoji…) fait
+basculer le message en Unicode (70 caractères par SMS, 67 concaténé), et l'erreur le nomme.
+- La limite d'un message est exprimée en SMS : « Le message ne doit pas dépasser 160 caractères, soit 1 SMS. ».
+- `Sms::MAX_CHARACTERS_MESSAGE` est dépréciée au profit de `Sms::MAX_CHARACTERS_SINGLE_SMS`.
+
 ## [3.0.0] - 2026-11-27
 
 Version majeure : voir la section « Mise à jour depuis la version 2.x » du README.

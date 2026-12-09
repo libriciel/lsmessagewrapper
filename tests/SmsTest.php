@@ -46,7 +46,7 @@ final class SmsTest extends TestCase
     {
         $this->expectException(LsMessageException::class);
         $this->expectExceptionCode(400);
-        $this->expectExceptionMessage('Le message ne doit pas dépasser 160 caractères.');
+        $this->expectExceptionMessage('Le message ne doit pas dépasser 160 caractères, soit 1 SMS.');
         new Sms(
             'name',
             '0602030405',
@@ -69,7 +69,7 @@ final class SmsTest extends TestCase
     {
         $this->expectException(LsMessageException::class);
         $this->expectExceptionCode(400);
-        $this->expectExceptionMessage('Le message ne doit pas dépasser 160 caractères.');
+        $this->expectExceptionMessage('Le message ne doit pas dépasser 160 caractères, soit 1 SMS.');
 
         new Sms('name', '0602030405', str_repeat('a', Sms::MAX_CHARACTERS_MESSAGE + 1), 'sender');
     }
@@ -137,5 +137,88 @@ final class SmsTest extends TestCase
         $this->assertSame('0602030405', $sms->getPhone());
         $this->assertSame('content', $sms->getContent());
         $this->assertSame('sender', $sms->getSender());
+    }
+
+    public function testServiceIsOptional(): void
+    {
+        $sms = new Sms('name', '0602030405', 'content', 'sender');
+        $this->assertNull($sms->getService());
+        $this->assertArrayNotHasKey('service', $sms->jsonSerialize());
+    }
+
+    public function testServiceIsSerializedAndCleaned(): void
+    {
+        $sms = new Sms('name', '0602030405', 'content', 'sender', '  Affaires   générales ');
+        $this->assertSame('Affaires générales', $sms->getService());
+        $this->assertSame('Affaires générales', $sms->jsonSerialize()['service'] ?? null);
+    }
+
+    public function testBlankServiceMeansNoService(): void
+    {
+        $sms = new Sms('name', '0602030405', 'content', 'sender', '   ');
+        $this->assertNull($sms->getService());
+    }
+
+    public function testServiceWithoutLetter(): void
+    {
+        $this->expectException(LsMessageException::class);
+        $this->expectExceptionCode(400);
+        $this->expectExceptionMessage('Le service, s\'il est fourni, doit être un texte contenant au moins une lettre.');
+
+        new Sms('name', '0602030405', 'content', 'sender', "' -");
+    }
+
+    public function testServiceWithForbiddenCharacters(): void
+    {
+        $this->expectException(LsMessageException::class);
+        $this->expectExceptionCode(400);
+        $this->expectExceptionMessage('Le service ne peut contenir que des lettres, espaces, apostrophes ou traits d’union.');
+
+        new Sms('name', '0602030405', 'content', 'sender', 'Service 2');
+    }
+
+    public function testServiceTooLong(): void
+    {
+        $this->expectException(LsMessageException::class);
+        $this->expectExceptionCode(400);
+        $this->expectExceptionMessage('La longueur maximale du service est de 255 caractères.');
+
+        new Sms('name', '0602030405', 'content', 'sender', str_repeat('é', 256));
+    }
+
+    public function testContentOnSeveralSms(): void
+    {
+        $content = str_repeat('a', 3 * Sms::MAX_CHARACTERS_CONCATENATED_SMS);
+        $sms = new Sms('name', '0602030405', $content, 'sender', maxSegments: 3);
+        $this->assertSame(3, $sms->countSegments());
+        $this->assertSame(3, $sms->getMaxSegments());
+    }
+
+    public function testContentExceedsSegments(): void
+    {
+        $this->expectException(LsMessageException::class);
+        $this->expectExceptionCode(400);
+        $this->expectExceptionMessage('Le message ne doit pas dépasser 459 caractères, soit 3 SMS.');
+
+        new Sms('name', '0602030405', str_repeat('a', 3 * Sms::MAX_CHARACTERS_CONCATENATED_SMS + 1), 'sender', maxSegments: 3);
+    }
+
+    public function testContentRefusedInUnicode(): void
+    {
+        $this->expectException(LsMessageException::class);
+        $this->expectExceptionCode(400);
+        $this->expectExceptionMessage('Le message ne doit pas dépasser 160 caractères, soit 1 SMS. Il contient des caractères que les SMS ne savent pas transmettre (« … »)');
+
+        // 71 caractères : 1 SMS en GSM, 2 en Unicode à cause de l'ellipse
+        new Sms('name', '0602030405', str_repeat('a', 70) . '…', 'sender');
+    }
+
+    public function testMaxSegmentsOutOfRange(): void
+    {
+        $this->expectException(LsMessageException::class);
+        $this->expectExceptionCode(400);
+        $this->expectExceptionMessage('Le nombre maximum de SMS par message doit être compris entre 1 et 10.');
+
+        new Sms('name', '0602030405', 'content', 'sender', maxSegments: 11);
     }
 }
