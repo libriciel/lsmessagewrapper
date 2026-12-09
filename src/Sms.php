@@ -11,7 +11,7 @@ final class Sms implements JsonSerializable
 {
     /**
      * Longueur d'un message tenant en un seul SMS.
-     * @deprecated depuis 2.1, utiliser MAX_CHARACTERS_SINGLE_SMS
+     * @deprecated depuis 3.1, utiliser MAX_CHARACTERS_SINGLE_SMS
      */
     public const int MAX_CHARACTERS_MESSAGE = 160;
     public const int MAX_CHARACTERS_SINGLE_SMS = 160;

@@ -4,7 +4,7 @@ Wrapper PHP de l'API LsMessage. La lib vérifie aussi la validité du contenu de
 
 ### Prérequis
 
-- PHP 8.3 ou supérieur, avec les extensions `json` et `mbstring`
+- PHP 8.4 ou supérieur, avec les extensions `json` et `mbstring`
 - Un client HTTP [PSR-18](https://www.php-fig.org/psr/psr-18/) et une fabrique de requêtes
 [PSR-17](https://www.php-fig.org/psr/psr-17/)
 
@@ -13,6 +13,15 @@ Wrapper PHP de l'API LsMessage. La lib vérifie aussi la validité du contenu de
 ```bash
 composer require libriciel/ls-message-wrapper
 ```
+
+### Mise à jour depuis la version 2.x
+
+```bash
+composer require libriciel/ls-message-wrapper:^3.0
+```
+
+La version 3.0 relève le minimum à **PHP 8.4** (la lib est testée sur PHP 8.4, 8.5 et 8.6). L'API publique est
+inchangée : aucune modification de code n'est nécessaire. Les projets restés en PHP 8.3 continuent d'utiliser la 2.x.
 
 ### Mise à jour depuis la version 1.x
 
@@ -164,7 +173,8 @@ try {
 
 ## Développement
 
-L'environnement de développement tourne dans Docker (PHP 8.3, la version minimale supportée) :
+L'environnement de développement tourne dans Docker (PHP 8.6 par défaut, modifiable avec la variable `PHP_VERSION`,
+par exemple `PHP_VERSION=8.4 make build`) :
 
 | Commande | Rôle |
 |---|---|
@@ -176,4 +186,5 @@ L'environnement de développement tourne dans Docker (PHP 8.3, la version minima
 | `make ecs-fix` | Corrige le style de code |
 | `make shell` | Ouvre un terminal dans le conteneur |
 
-La CI exècute les tests sur PHP 8.3, 8.4 et 8.5.
+La CI exècute les tests sur PHP 8.4, 8.5 et 8.6. Xdebug ne supportant pas encore PHP 8.6, la couverture de code
+n'est mesurée qu'en 8.4 et 8.5.
