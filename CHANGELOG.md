@@ -1,6 +1,28 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - XXXX-XX-XX
+
+Prise en charge de l'API de LsMessage 1.4.0. Aucun changement incompatible : un code écrit pour la 2.0 fonctionne
+sans modification (seul le texte de l'erreur d'un message trop long change).
+
+### Evolutions
+- Champ facultatif `service` à l'envoi (`new Sms(..., service: 'Convocations')`), transmis à `/send` et à `/send-bulk`
+(celui du premier SMS pour un lot) et validé comme dans LsMessage.
+- Messages sur plusieurs SMS : paramètre `maxSegments` de `Sms` (1 par défaut, jusqu'à `Sms::MAX_SMS_PER_MESSAGE`,
+soit 10), à aligner sur le nombre de SMS par message autorisé pour la structure dans LsMessage.
+- Nouvelles méthodes `statistics()`, `structureStatistics()`, `groupStatistics()`, `groupBalance()` et
+`groupStructuresBalance()` pour les nouveaux endpoints de statistiques et de soldes (clés de structure et de groupe).
+- Nouvelles méthodes `LsMessageWrapper::countSegments()` et `Sms::countSegments()` : nombre de SMS facturés.
+- Nouvelle classe `SmsCounter` (et `SmsAnalysis`) : décompte d'un message identique à celui de LsMessage.
+
+### Modifications
+- Le décompte suit celui de LsMessage 1.4.0 : `’`, `”` et `Œ` sont remplacés par `'`, `'` et `OE` ; les caractères de
+la table d'extension GSM comptent double ; un caractère que les SMS ne savent pas transmettre (`…`, émoji…) fait
+basculer le message en Unicode (70 caractères par SMS, 67 concaténé), et l'erreur le nomme.
+- La limite d'un message est exprimée en SMS : « Le message ne doit pas dépasser 160 caractères, soit 1 SMS. ».
+- `Sms::MAX_CHARACTERS_MESSAGE` est dépréciée au profit de `Sms::MAX_CHARACTERS_SINGLE_SMS`.
+
 ## [2.0.0] - 2026-09-18
 
 Version majeure : voir la section « Mise à jour depuis la version 1.x » du README pour les changements incompatibles.

@@ -100,11 +100,100 @@ class LsMessageWrapper
             'sender' => $smsArray[0]->getSender(),
             'messages' => [],
         ];
+        if ($smsArray[0]->getService() !== null) {
+            $data['service'] = $smsArray[0]->getService();
+        }
         foreach ($smsArray as $sms) {
             $data['messages'][] = ['content' => $sms->getContent(), 'phone' => $sms->getPhone()];
         }
 
         return $this->sendRequest('POST', 'api/v1/send-bulk', $data);
+    }
+
+    /**
+     * Statistiques d'envoi du produit de la clé d'API (permission « statistics:read:product »).
+     *
+     * @param string|null $from début de période (AAAA-MM)
+     * @param string|null $to fin de période (AAAA-MM)
+     * @return array<mixed>
+     * @throws LsMessageException
+     */
+    public function statistics(?string $from = null, ?string $to = null): array
+    {
+        return $this->sendRequest('GET', 'api/v1/statistics' . self::query(['du' => $from, 'au' => $to]));
+    }
+
+    /**
+     * Statistiques d'envoi de toute la structure de la clé d'API (permission « statistics:read:structure »).
+     *
+     * @param string|null $from début de période (AAAA-MM)
+     * @param string|null $to fin de période (AAAA-MM)
+     * @param string|null $origin « manual », « api » ou « p:<produit> »
+     * @return array<mixed>
+     * @throws LsMessageException
+     */
+    public function structureStatistics(?string $from = null, ?string $to = null, ?string $origin = null): array
+    {
+        return $this->sendRequest(
+            'GET',
+            'api/v1/statistics/structure' . self::query(['du' => $from, 'au' => $to, 'origine' => $origin]),
+        );
+    }
+
+    /**
+     * Statistiques d'envoi des structures couvertes par une clé de groupe (permission « group:statistics:read »).
+     *
+     * @param string|null $from début de période (AAAA-MM)
+     * @param string|null $to fin de période (AAAA-MM)
+     * @param list<string> $structureIds identifiants des structures à retenir (toutes celles couvertes si vide)
+     * @param string|null $origin « manual », « api » ou « p:<produit> »
+     * @return array<mixed>
+     * @throws LsMessageException
+     */
+    public function groupStatistics(
+        ?string $from = null,
+        ?string $to = null,
+        array $structureIds = [],
+        ?string $origin = null,
+    ): array {
+        return $this->sendRequest('GET', 'api/v1/group/statistics' . self::query([
+            'du' => $from,
+            'au' => $to,
+            'structure' => $structureIds === [] ? null : implode(',', $structureIds),
+            'origine' => $origin,
+        ]));
+    }
+
+    /**
+     * Solde du groupe de la clé de groupe (permission « group:balance:read »).
+     *
+     * @return array<mixed>
+     * @throws LsMessageException
+     */
+    public function groupBalance(): array
+    {
+        return $this->sendRequest('GET', 'api/v1/group/balance');
+    }
+
+    /**
+     * Solde de chacune des structures couvertes par la clé de groupe (permission « group:structures:balance:read »).
+     *
+     * @return array<mixed>
+     * @throws LsMessageException
+     */
+    public function groupStructuresBalance(): array
+    {
+        return $this->sendRequest('GET', 'api/v1/group/structures/balance');
+    }
+
+    /**
+     * @param array<string, string|null> $parameters
+     */
+    private static function query(array $parameters): string
+    {
+        $parameters = array_filter($parameters, static fn (?string $value): bool => $value !== null && $value !== '');
+
+        return $parameters === [] ? '' : '?' . http_build_query($parameters, encoding_type: PHP_QUERY_RFC3986);
     }
 
     /**
@@ -149,28 +238,21 @@ class LsMessageWrapper
         return $data;
     }
 
+    /**
+     * Longueur facturable du message, une fois les caractères remplacés : en places de l'alphabet GSM
+     * (« € » et le retour à la ligne comptent double), ou en caractères Unicode si le message en contient un
+     * que les SMS ne savent pas transmettre.
+     */
     public static function countGsmCharacters(string $text): int
     {
-        // Normalisation des fins de ligne
-        $text = str_replace(["\r\n", "\r"], "\n", $text);
+        return SmsCounter::analyze($text)->characters;
+    }
 
-        // Tableau de remplacements
-        $replacement = Sms::REMPLACEMENTS_CARACTERES;
-
-        // Caractères qui comptent double
-        $doubleChars = ['€', "\n"];
-
-        // Remplacement des caractères
-        $normalized = strtr($text, $replacement);
-
-        $count = 0;
-        $length = mb_strlen($normalized, 'UTF-8');
-
-        for ($i = 0; $i < $length; $i++) {
-            $char = mb_substr($normalized, $i, 1, 'UTF-8');
-            $count += in_array($char, $doubleChars, true) ? 2 : 1;
-        }
-
-        return $count;
+    /**
+     * Nombre de SMS facturés pour ce message.
+     */
+    public static function countSegments(string $text): int
+    {
+        return SmsCounter::analyze($text)->segments;
     }
 }
