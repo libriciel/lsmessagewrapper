@@ -6,7 +6,7 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 ## [2.0.1] - 2026-12-09
 
 ### Évolutions
-- Contrainte PHP restreinte à `~8.3.0`, version cible de la branche 2.x.
+- La plateforme Composer est fixée à PHP 8.3.0 pour que le `composer.lock` reste installable sur la version minimale.
 - Mise à jour mineure des dépendances de développement : PHPUnit 12.5.48, PHPStan 2.4, ECS 13.3.25.
 - Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent).
 - Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`.
