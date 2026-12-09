@@ -9,7 +9,7 @@ Version majeure : voir la section « Mise à jour depuis la version 2.x » du RE
 
 ### Évolutions
 - **PHP 8.4 minimum** (au lieu de 8.3), imposé par PHPUnit 13. #10
-- Mise à jour des dépendances de développement en dernière version majeure : PHPUnit 13, PHPStan 2.3, ECS 13.3. #10
+- Mise à jour des dépendances de développement en dernière version majeure : PHPUnit 13.5, PHPStan 2.4, ECS 13.3. #10
 - Image Docker de développement en PHP 8.6, CI sur PHP 8.4, 8.5 et 8.6. #10
 - La plateforme Composer est fixée à PHP 8.4.1 pour que le `composer.lock` reste installable sur la version minimale. #10
 - Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent). #10
