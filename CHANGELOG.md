@@ -1,6 +1,16 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+Ce changelog documente les correctifs de sécurité identifiés lors de la publication. Libriciel ne garantit pas l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les dépendances transitives.
+
+## [2.0.1] - 2026-12-09
+
+### Évolutions
+- Contrainte PHP restreinte à `~8.3.0`, version cible de la branche 2.x.
+- Mise à jour mineure des dépendances de développement : PHPUnit 12.5.48, PHPStan 2.4, ECS 13.3.25.
+- Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent).
+- Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`.
+
 ## [2.0.0] - 2026-09-18
 
 Version majeure : voir la section « Mise à jour depuis la version 1.x » du README pour les changements incompatibles.
