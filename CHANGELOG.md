@@ -3,10 +3,18 @@ All notable changes to this project will be documented in this file.
 
 Ce changelog documente les correctifs de sécurité identifiés lors de la publication. Libriciel ne garantit pas l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les dépendances transitives.
 
-## [3.1.0] - XXXX-XX-XX
+## [3.0.0] - XXXX-XX-XX
 
-Prise en charge de l'API de LsMessage 1.4.0. Aucun changement incompatible : un code écrit pour la 3.0 fonctionne
-sans modification (seul le texte de l'erreur d'un message trop long change).
+Version majeure : voir la section « Mise à jour depuis la version 2.x » du README. Prise en charge de l'API de
+LsMessage 1.4.0.
+
+### Évolutions socle technique
+- **PHP 8.4 minimum** (au lieu de 8.3), imposé par PHPUnit 13. #10
+- Mise à jour des dépendances de développement en dernière version majeure : PHPUnit 13.5, PHPStan 2.4, ECS 13.3. #10
+- Image Docker de développement en PHP 8.6, CI sur PHP 8.4, 8.5 et 8.6. #10
+- La plateforme Composer est fixée à PHP 8.4.1 pour que le `composer.lock` reste installable sur la version minimale. #10
+- Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent). #10
+- Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`. #10
 
 ### Évolutions
 - Champ facultatif `service` à l'envoi (`new Sms(..., service: 'Convocations')`), transmis à `/send` et à `/send-bulk`
@@ -29,18 +37,6 @@ la table d'extension GSM comptent double ; un caractère que les SMS ne savent p
 basculer le message en Unicode (70 caractères par SMS, 67 concaténé), et l'erreur le nomme.
 - La limite d'un message est exprimée en SMS : « Le message ne doit pas dépasser 160 caractères, soit 1 SMS. ».
 - `Sms::MAX_CHARACTERS_MESSAGE` est dépréciée au profit de `Sms::MAX_CHARACTERS_SINGLE_SMS`.
-
-## [3.0.0] - 2026-11-27
-
-Version majeure : voir la section « Mise à jour depuis la version 2.x » du README.
-
-### Évolutions
-- **PHP 8.4 minimum** (au lieu de 8.3), imposé par PHPUnit 13. #10
-- Mise à jour des dépendances de développement en dernière version majeure : PHPUnit 13.5, PHPStan 2.4, ECS 13.3. #10
-- Image Docker de développement en PHP 8.6, CI sur PHP 8.4, 8.5 et 8.6. #10
-- La plateforme Composer est fixée à PHP 8.4.1 pour que le `composer.lock` reste installable sur la version minimale. #10
-- Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent). #10
-- Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`. #10
 
 ### Limitations connues
 - Xdebug ne supporte pas encore PHP 8.6 : en 8.6, les tests tournent sans couverture de code. La couverture envoyée à
