@@ -20,8 +20,10 @@ composer require libriciel/ls-message-wrapper
 composer require libriciel/ls-message-wrapper:^3.0
 ```
 
-La version 3.0 relève le minimum à **PHP 8.4** (la lib est testée sur PHP 8.4, 8.5 et 8.6). L'API publique est
-inchangée : aucune modification de code n'est nécessaire. Les projets restés en PHP 8.3 continuent d'utiliser la 2.x.
+La version 3.0 relève le minimum à **PHP 8.4** (la lib est testée sur PHP 8.4, 8.5 et 8.6) et prend en charge l'API
+de LsMessage 1.4.0. Les nouveautés (champ `service`, messages sur plusieurs SMS, statistiques) sont facultatives :
+aucune modification de code n'est nécessaire. Seuls changent le décompte des caractères, aligné sur celui de LsMessage
+1.4.0, et le texte de l'erreur d'un message trop long. Les projets restés en PHP 8.3 continuent d'utiliser la 2.x.
 
 ### Mise à jour depuis la version 1.x
 
