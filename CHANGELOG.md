@@ -15,6 +15,8 @@ LsMessage 1.4.0.
 - La plateforme Composer est fixée à PHP 8.4.1 pour que le `composer.lock` reste installable sur la version minimale. #10
 - Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent). #10
 - Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`. #10
+- Mise à jour des dépendances (PHPUnit 13.5.4, ECS 13.3.26) et des images Docker (PHP 8.4.29, 8.5.14 et 8.6.1,
+Composer 2.11.4).
 
 ### Évolutions
 - Champ facultatif `service` à l'envoi (`new Sms(..., service: 'Convocations')`), transmis à `/send` et à `/send-bulk`
