@@ -3,6 +3,12 @@ All notable changes to this project will be documented in this file.
 
 Ce changelog documente les correctifs de sécurité identifiés lors de la publication. Libriciel ne garantit pas l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les dépendances transitives.
 
+## [2.0.2] - XXXX-XX-XX
+
+### Évolutions
+- [Technique] Mise à jour des dépendances : PHPUnit 12.5.50, ECS 13.3.27, sebastian/diff 7.0.2. #11
+- [Technique] Mise à jour des images Docker : PHP 8.3.38, 8.4.29 et 8.5.14, Composer 2.11.4. #11
+
 ## [2.0.1] - 2026-12-09
 
 ### Évolutions
