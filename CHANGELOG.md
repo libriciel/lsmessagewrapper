@@ -8,17 +8,17 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 Version majeure : voir la section « Mise à jour depuis la version 2.x » du README. Prise en charge de l'API de
 LsMessage 1.4.0.
 
-### Évolutions socle technique
-- **PHP 8.4 minimum** (au lieu de 8.3), imposé par PHPUnit 13. #10
-- Mise à jour des dépendances de développement en dernière version majeure : PHPUnit 13.5, PHPStan 2.4, ECS 13.3. #10
-- Image Docker de développement en PHP 8.6, CI sur PHP 8.4, 8.5 et 8.6. #10
-- La plateforme Composer est fixée à PHP 8.4.1 pour que le `composer.lock` reste installable sur la version minimale. #10
-- Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent). #10
-- Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`. #10
-- Mise à jour des dépendances (PHPUnit 13.5.4, ECS 13.3.26) et des images Docker (PHP 8.4.29, 8.5.14 et 8.6.1,
-Composer 2.11.4).
-
 ### Évolutions
+- [Technique] **PHP 8.4 minimum** (au lieu de 8.3), imposé par PHPUnit 13. #10
+- [Technique] Mise à jour des dépendances de développement en dernière version majeure : PHPUnit 13.5, PHPStan 2.4,
+ECS 13.3. #10
+- [Technique] Image Docker de développement en PHP 8.6, CI sur PHP 8.4, 8.5 et 8.6. #10
+- [Technique] La plateforme Composer est fixée à PHP 8.4.1 pour que le `composer.lock` reste installable sur la version
+minimale. #10
+- [Technique] Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent). #10
+- [Technique] Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`. #10
+- [Technique] Mise à jour des dépendances : PHPUnit 13.5.4, ECS 13.3.27, sebastian/diff 9.0.2. #11
+- [Technique] Mise à jour des images Docker : PHP 8.4.29, 8.5.14 et 8.6.1, Composer 2.11.4. #11
 - Champ facultatif `service` à l'envoi (`new Sms(..., service: 'Convocations')`), transmis à `/send` et à `/send-bulk`
 (celui du premier SMS pour un lot) et validé comme dans LsMessage.
 - Messages sur plusieurs SMS : paramètre `maxSegments` de `Sms` (1 par défaut, jusqu'à `Sms::MAX_SMS_PER_MESSAGE`,
