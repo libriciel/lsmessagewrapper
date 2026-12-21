@@ -45,6 +45,20 @@ basculer le message en Unicode (70 caractères par SMS, 67 concaténé), et l'er
 Sonar est celle de PHP 8.4. #10
 - L'image PHP 8.6 n'embarque plus `mbstring` : le Dockerfile la compile. #10
 
+## [2.0.2] - 2026-12-21
+
+### Évolutions
+- [Technique] Mise à jour des dépendances : PHPUnit 12.5.50, ECS 13.3.27, sebastian/diff 7.0.2. #11
+- [Technique] Mise à jour des images Docker : PHP 8.3.38, 8.4.29 et 8.5.14, Composer 2.11.4. #11
+
+## [2.0.1] - 2026-12-09
+
+### Évolutions
+- La plateforme Composer est fixée à PHP 8.3.0 pour que le `composer.lock` reste installable sur la version minimale.
+- Mise à jour mineure des dépendances de développement : PHPUnit 12.5.48, PHPStan 2.4, ECS 13.3.25.
+- Fichier compose renommé en `compose.dev.yaml` (les cibles `make` l'utilisent).
+- Mise à jour du composant CI `check-libriciel-standards` (3.3.1) et de l'image `sonar-scanner-cli`.
+
 ## [2.0.0] - 2026-09-18
 
 Version majeure : voir la section « Mise à jour depuis la version 1.x » du README pour les changements incompatibles.
