@@ -20,25 +20,25 @@ minimale. #10
 - [Technique] Mise à jour des dépendances : PHPUnit 13.5.4, ECS 13.3.27, sebastian/diff 9.0.2. #11
 - [Technique] Mise à jour des images Docker : PHP 8.4.29, 8.5.14 et 8.6.1, Composer 2.11.4. #11
 - Champ facultatif `service` à l'envoi (`new Sms(..., service: 'Convocations')`), transmis à `/send` et à `/send-bulk`
-(celui du premier SMS pour un lot) et validé comme dans LsMessage.
+(celui du premier SMS pour un lot) et validé comme dans LsMessage. #12
 - Messages sur plusieurs SMS : paramètre `maxSegments` de `Sms` (1 par défaut, jusqu'à `Sms::MAX_SMS_PER_MESSAGE`,
-soit 10), à aligner sur le nombre de SMS par message autorisé pour la structure dans LsMessage.
+soit 10), à aligner sur le nombre de SMS par message autorisé pour la structure dans LsMessage. #12
 - Nouvelles méthodes `statistics()`, `structureStatistics()`, `groupStatistics()`, `groupBalance()` et
-`groupStructuresBalance()` pour les nouveaux endpoints de statistiques et de soldes (clés de structure et de groupe).
+`groupStructuresBalance()` pour les nouveaux endpoints de statistiques et de soldes (clés de structure et de groupe). #12
 - `info()` documente les nouveaux champs de LsMessage 1.4.0 : destinations autorisées (`authorizedCountries`) et
-longueur maximale d'un message (`messageLimit`).
+longueur maximale d'un message (`messageLimit`). #12
 - Nouvelle méthode `maxSmsPerMessage()` : plafond de SMS par message de la structure, lu dans `info()`, à passer à
-`maxSegments` (1 face à une version de LsMessage antérieure à 1.4.0).
-- Nouvelle méthode `SmsCounter::unicodeCharactersForSegments()` : capacité d'un message en Unicode.
-- Nouvelles méthodes `LsMessageWrapper::countSegments()` et `Sms::countSegments()` : nombre de SMS facturés.
-- Nouvelle classe `SmsCounter` (et `SmsAnalysis`) : décompte d'un message identique à celui de LsMessage.
+`maxSegments` (1 face à une version de LsMessage antérieure à 1.4.0). #12
+- Nouvelle méthode `SmsCounter::unicodeCharactersForSegments()` : capacité d'un message en Unicode. #12
+- Nouvelles méthodes `LsMessageWrapper::countSegments()` et `Sms::countSegments()` : nombre de SMS facturés. #12
+- Nouvelle classe `SmsCounter` (et `SmsAnalysis`) : décompte d'un message identique à celui de LsMessage. #12
 
 ### Modifications
 - Le décompte suit celui de LsMessage 1.4.0 : `’`, `”` et `Œ` sont remplacés par `'`, `'` et `OE` ; les caractères de
 la table d'extension GSM comptent double ; un caractère que les SMS ne savent pas transmettre (`…`, émoji…) fait
-basculer le message en Unicode (70 caractères par SMS, 67 concaténé), et l'erreur le nomme.
-- La limite d'un message est exprimée en SMS : « Le message ne doit pas dépasser 160 caractères, soit 1 SMS. ».
-- `Sms::MAX_CHARACTERS_MESSAGE` est dépréciée au profit de `Sms::MAX_CHARACTERS_SINGLE_SMS`.
+basculer le message en Unicode (70 caractères par SMS, 67 concaténé), et l'erreur le nomme. #12
+- La limite d'un message est exprimée en SMS : « Le message ne doit pas dépasser 160 caractères, soit 1 SMS. ». #12
+- `Sms::MAX_CHARACTERS_MESSAGE` est dépréciée au profit de `Sms::MAX_CHARACTERS_SINGLE_SMS`. #12
 
 ### Limitations connues
 - Xdebug ne supporte pas encore PHP 8.6 : en 8.6, les tests tournent sans couverture de code. La couverture envoyée à
