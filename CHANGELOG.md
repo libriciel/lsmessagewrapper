@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 Ce changelog documente les correctifs de sécurité identifiés lors de la publication. Libriciel ne garantit pas l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les dépendances transitives.
 
-## [2.0.2] - XXXX-XX-XX
+## [2.0.2] - 2026-12-21
 
 ### Évolutions
 - [Technique] Mise à jour des dépendances : PHPUnit 12.5.50, ECS 13.3.27, sebastian/diff 7.0.2. #11
